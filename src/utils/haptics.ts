@@ -11,6 +11,6 @@ export const triggerHaptic = (pattern: number | number[] = 20): boolean => {
 };
 
 export const triggerSuccessHaptic = (): boolean =>
-  triggerHaptic([18, 45, 12, 55, 8]);
+  triggerHaptic([8, 65, 22, 20, 8, 50, 18]);
 
 export const triggerFailureHaptic = (): boolean => triggerHaptic([25, 40, 25]);
