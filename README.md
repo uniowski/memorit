@@ -1,50 +1,58 @@
-# React + TypeScript + Vite
+# Memorit
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Memorit is a browser-based memory game. Reveal cards two at a time and find all
+matching emoji pairs. The game tracks moves, mistakes, success rate, and elapsed
+time, then saves completed-game results in the browser.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Five difficulty levels: 3, 6, 9, 12, or 15 pairs.
+- Randomly selected and shuffled emoji cards for each game.
+- Move, miss, success-rate, and elapsed-time tracking.
+- A results table with the history of completed games.
+- Optional vibration feedback on supported devices.
+- Responsive web interface built with React and TypeScript.
 
-## Expanding the ESLint configuration
+Game results are stored locally in `localStorage` under the `myMemoritStats`
+key. They are not synchronized between browsers or devices.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## Requirements
 
-- Configure the top-level `parserOptions` property like this:
+- Node.js and npm
+- A modern web browser
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+## Run locally
+
+```bash
+npm install
+npm run dev
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Open the local address printed by Vite in your browser.
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+## Build and checks
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+```bash
+npm run build
+npm run lint
+npm run preview
 ```
+
+The production files are generated in `dist/`. `npm run preview` serves that
+build locally.
+
+## Project structure
+
+- `src/App.tsx` — routes and the main application view.
+- `src/store.tsx` — game state, matching logic, timer, and saved results.
+- `src/components/` — game board, cards, navigation, timer, and statistics.
+- `src/config.json` — available emoji and difficulty levels.
+- `dokumentacja.md` — project report and assignment-requirement checklist.
+
+## Assignment scope
+
+The repository currently contains the Memorit game only. It does not contain
+the two separate applications described in the assignment examples (BMI and
+currency conversion), nor does it use classic classes, constructors, or
+destructors. These gaps are identified in [`dokumentacja.md`](./dokumentacja.md)
+so the report does not claim features that are not implemented.
