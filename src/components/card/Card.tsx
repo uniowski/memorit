@@ -1,5 +1,6 @@
 import { CardProps } from "../../types/types";
 import { useStore } from "../../store";
+import { triggerFailureHaptic } from "../../utils/haptics";
 import "./Card.scss";
 
 const Card = ({ content, pair, isFrontFaced, isMatched }: CardProps) => {
@@ -10,8 +11,9 @@ const Card = ({ content, pair, isFrontFaced, isMatched }: CardProps) => {
       className="card"
       onClick={() => {
         if (!(isFrontFaced || isMatched)) {
-          navigator.vibrate(70);
           flipCard(content, pair);
+        } else {
+          triggerFailureHaptic();
         }
       }}
     >

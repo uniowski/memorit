@@ -8,7 +8,6 @@ export interface CardProps {
   onClick?: MouseEventHandler<HTMLButtonElement>;
 }
 
-// Typ reprezentujący store
 export interface Store {
   level: number;
   moves: number;
@@ -21,9 +20,11 @@ export interface Store {
   minutes: number;
   isRunning: boolean;
   isPlayable: boolean;
+  hasSavedStats: boolean;
   handleCover: (content: string, pairId: string) => void;
   setLevel: (newLevel: number) => void;
   setMemoritStats: (memoritStats: memoritStatsItem[]) => void;
+  saveGameStats: () => void;
 }
 
 export interface memoritStatsItem {

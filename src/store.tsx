@@ -1,8 +1,9 @@
-import { create } from "zustand";
+import { create, type StoreApi } from "zustand";
 import { Store, CardProps, memoritStatsItem } from "./types/types";
-import emojiData from "./emojiData.json";
+import config from "./config.json";
+import { triggerHaptic, triggerSuccessHaptic } from "./utils/haptics";
 
-const shuffleArray = (array: any[]) => {
+const shuffleArray = <T,>(array: T[]): T[] => {
   for (let i = array.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [array[i], array[j]] = [array[j], array[i]];
@@ -11,7 +12,7 @@ const shuffleArray = (array: any[]) => {
 };
 
 const getRandomEmojis = (
-  emojiData: { content: string }[],
+  emojiData: string[],
   numberOfEmojis: number
 ) => {
   const shuffledEmojis = shuffleArray([...emojiData]);
@@ -19,19 +20,19 @@ const getRandomEmojis = (
 };
 
 const generateCardsData = (
-  emojiData: { content: string }[],
+  emojiData: string[],
   numberOfPairs: number
 ) => {
   const randomEmojis = getRandomEmojis(emojiData, numberOfPairs);
-  const cards: CardProps[] = randomEmojis.flatMap((emoji) => [
+  const cards: CardProps[] = randomEmojis.flatMap((content) => [
     {
-      content: emoji.content,
+      content,
       pair: "one",
       isMatched: false,
       isFrontFaced: false,
     },
     {
-      content: emoji.content,
+      content,
       pair: "two",
       isMatched: false,
       isFrontFaced: false,
@@ -42,11 +43,14 @@ const generateCardsData = (
 
 let intervalId: number = 0;
 
-const startTimer = (set: any, get: any) => {
+const startTimer = (
+  set: StoreApi<Store>["setState"],
+  get: StoreApi<Store>["getState"]
+) => {
   if (!get().isRunning) {
     set({ isRunning: true });
     intervalId = setInterval(() => {
-      set((state: any) => {
+      set((state) => {
         if (state.seconds === 59) {
           return { minutes: state.minutes + 1, seconds: 0 };
         }
@@ -56,7 +60,7 @@ const startTimer = (set: any, get: any) => {
   }
 };
 
-const stopTimer = (set: any) => {
+const stopTimer = (set: StoreApi<Store>["setState"]) => {
   if (intervalId) {
     clearInterval(intervalId);
     intervalId = 0;
@@ -65,10 +69,10 @@ const stopTimer = (set: any) => {
 };
 
 const useStore = create<Store>((set, get) => ({
-  cardsData: generateCardsData(emojiData, 3),
+  cardsData: generateCardsData(config.emojis, config.levels[0].value),
   revealedCards: [],
   memoritStats: [],
-  level: 3,
+  level: config.levels[0].value,
   moves: 0,
   misses: 0,
   hits: 0,
@@ -76,11 +80,13 @@ const useStore = create<Store>((set, get) => ({
   minutes: 0,
   isRunning: false,
   isPlayable: true,
+  hasSavedStats: false,
   handleCover: (content: string, pairId: string) => {
     const state = get();
     const revealedCards = state.revealedCards;
 
     if (revealedCards.length === 2) {
+      triggerHaptic();
       const updatedCardsData = state.cardsData.map((card) => ({
         ...card,
         isFrontFaced: card.content === content && card.pair === pairId,
@@ -90,12 +96,17 @@ const useStore = create<Store>((set, get) => ({
     }
 
     const updatedRevealedCards = [...revealedCards, content];
+    const isMatch =
+      updatedRevealedCards.length === 2 &&
+      updatedRevealedCards[0] === updatedRevealedCards[1];
+    if (isMatch) {
+      triggerSuccessHaptic();
+    } else {
+      triggerHaptic();
+    }
+
     const updatedCardsData = state.cardsData.map((card) => {
-      if (
-        updatedRevealedCards.length === 2 &&
-        updatedRevealedCards[0] === updatedRevealedCards[1] &&
-        card.content === updatedRevealedCards[0]
-      ) {
+      if (isMatch && card.content === updatedRevealedCards[0]) {
         return { ...card, isMatched: true };
       }
       if (card.pair === pairId && card.content === content) {
@@ -137,7 +148,7 @@ const useStore = create<Store>((set, get) => ({
     stopTimer(set);
     set({
       level: newLevel,
-      cardsData: generateCardsData(emojiData, newLevel),
+      cardsData: generateCardsData(config.emojis, newLevel),
       revealedCards: [],
       moves: 0,
       misses: 0,
@@ -146,13 +157,38 @@ const useStore = create<Store>((set, get) => ({
       minutes: 0,
       isRunning: false,
       isPlayable: true,
+      hasSavedStats: false,
     });
   },
   setMemoritStats: (memoritStats: memoritStatsItem[]) => {
     set({
-      memoritStats: memoritStats
-    })
-  }
+      memoritStats,
+    });
+  },
+  saveGameStats: () => {
+    const state = get();
+    if (state.isPlayable || state.hasSavedStats) return;
+
+    const newStats: memoritStatsItem = {
+      level: state.level,
+      moves: state.moves,
+      misses: state.misses,
+      hits: state.hits,
+      seconds: state.seconds,
+      minutes: state.minutes,
+      date: new Date().toISOString().split("T")[0],
+    };
+    const existingStats = localStorage.getItem("myMemoritStats");
+    const statsArray: memoritStatsItem[] = existingStats
+      ? JSON.parse(existingStats)
+      : [];
+
+    localStorage.setItem(
+      "myMemoritStats",
+      JSON.stringify([...statsArray, newStats])
+    );
+    set({ hasSavedStats: true });
+  },
 }));
 
 export { useStore };

@@ -1,12 +1,11 @@
 import { useEffect } from "react";
 import { useStore } from "../../store";
-import { memoritStatsItem } from "../../types/types";
-import "./Stats.scss"
+import Row from "./Row";
+import "./Stats.scss";
 
 const Stats = () => {
   const memoritStats = useStore((store) => store.memoritStats);
   const setMemoritStats = useStore((store) => store.setMemoritStats);
-  console.log(memoritStats);
 
   useEffect(() => {
     const storedStats = localStorage.getItem("myMemoritStats");
@@ -34,24 +33,8 @@ const Stats = () => {
             </tr>
           </thead>
           <tbody>
-            {memoritStats.map((item: memoritStatsItem, index: number) => (
-              <tr key={index}>
-                <td> {item.date}</td>
-                <td>{item.level/3}</td>
-                <td>{`${item.moves} (${item.hits}/${item.misses})`}</td>
-                <td>
-                  {item.moves
-                    ? `${(
-                        ((item.moves - item.misses) / item.moves) *
-                        100
-                      ).toFixed(1)}%`
-                    : "unknown"}
-                </td>
-                <td>
-                  {item.minutes}:
-                  {item.seconds < 10 ? `0${item.seconds}` : item.seconds}
-                </td>
-              </tr>
+            {memoritStats.map((item, index) => (
+              <Row key={`${item.date}-${index}`} item={item} />
             ))}
           </tbody>
         </table>

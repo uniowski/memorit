@@ -1,8 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../../store";
+import config from "../../config.json";
 import "./NavBar.scss";
 
 const NavBar = () => {
+  const level = useStore((store) => store.level);
   const setLevel = useStore((store) => store.setLevel);
   const navigate = useNavigate();
 
@@ -18,26 +20,17 @@ const NavBar = () => {
 
       <select
         className="navbar-item level-selector"
+        value={level}
         onChange={(e) => {
           setLevel(parseInt(e.target.value));
           navigate("/");
         }}
       >
-        <option className="level-option" value={3}>
-          Level 1
-        </option>
-        <option className="level-option" value={6}>
-          Level 2
-        </option>
-        <option className="level-option" value={9}>
-          Level 3
-        </option>
-        <option className="level-option" value={12}>
-          Level 4
-        </option>
-        <option className="level-option" value={15}>
-          Level 5
-        </option>
+        {config.levels.map(({ level, value }) => (
+          <option className="level-option" key={value} value={value}>
+            {level}
+          </option>
+        ))}
       </select>
     </div>
   );
