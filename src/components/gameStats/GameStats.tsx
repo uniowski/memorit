@@ -1,6 +1,6 @@
 import { useStore } from "../../store";
 import Timer from "../timer/Timer";
-import "./gameStats.scss";
+import "./GameStats.scss";
 
 const GameStats = () => {
   const movesCount = useStore((store) => store.moves);
